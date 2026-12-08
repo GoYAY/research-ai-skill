@@ -1,4 +1,4 @@
-**完整产品设计报告：[阅读 PDF](docs/reports/research-ai-skill-product-design.pdf) · [下载 Word](docs/reports/research-ai-skill-product-design.docx)**
+**[在线打开作品介绍](https://goyay.github.io/research-ai-skill/portfolio.html)** · **完整产品设计报告：[阅读 PDF](docs/reports/research-ai-skill-product-design.pdf) · [下载 Word](docs/reports/research-ai-skill-product-design.docx)**
 
 **判断层迭代记录：[在线阅读](docs/reports/research-ai-skill-iteration.md) · [PDF](docs/reports/research-ai-skill-iteration.pdf) · [Word](docs/reports/research-ai-skill-iteration.docx)**
 
