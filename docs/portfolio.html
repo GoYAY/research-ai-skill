@@ -162,6 +162,30 @@
   .metrics .num { font: 760 clamp(1.85rem, 4vw, 3.1rem)/1.13 var(--mono); color: var(--purple); display: block; margin: 10px 0; letter-spacing: -.07em; }
   .metrics .num small { font: 670 .82rem/1.3 system-ui, sans-serif; letter-spacing: 0; }
   .metrics .denom { color: var(--ink); font-weight: 700; }
+  .eval-heading { padding: 15px 19px; color: var(--purple-dark); background: var(--lavender); border-radius: 12px; }
+  .eval-heading h3 { font-size: 1.09rem; }
+  .eval-heading p { margin-top: 3px; font-size: .9rem; }
+  .eval-pair { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 12px; margin-top: 12px; }
+  .eval-pair > article { border-top: 3px solid var(--purple); }
+  .eval-metrics { margin: 12px 0 0; }
+  .eval-metrics > div { padding-block: 12px; border-top: 1px solid var(--line); }
+  .eval-metrics > div:last-child { padding-bottom: 0; }
+  .eval-metrics dt { font-weight: 750; }
+  .eval-metrics dd { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+  .eval-formula { display: inline-block; margin-top: 5px; padding: 3px 8px; background: var(--lavender); color: var(--purple-dark); border-radius: 5px; }
+  .eval-dimensions { margin: 12px 0; }
+  .eval-dimensions > div { display: grid; grid-template-columns: 5.3em 1fr; gap: 8px; border-top: 1px solid var(--line); padding-block: 6px; font-size: .91rem; }
+  .eval-dimensions dt { font-weight: 720; }
+  .eval-dimensions dd { margin: 0; color: var(--muted); }
+  .eval-scale { padding: 10px 12px; border-radius: 8px; background: #f2eff5; }
+  .eval-scale p + p { margin-top: 5px; }
+  .eval-diagnostics { margin-top: 14px; }
+  .eval-diagnostics > h3 { font-size: 1.1rem; margin-bottom: 9px; }
+  .eval-diagnostics .eval-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .eval-diagnostics .card { background: #f2f5f1; }
+  .eval-details { margin-top: 11px; }
+  .eval-details summary { min-height: 44px; padding: 8px 12px; font-size: .88rem; }
+  .eval-details ul { margin: 0 0 12px; padding-inline: 30px 12px; color: var(--muted); font-size: .88rem; }
   .evidence-note { color: var(--muted); padding: 14px 0 0; font-size: .9rem; }
   .timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
   .timeline > div { background: var(--lavender); border-radius: 12px; padding: 18px; }
@@ -199,7 +223,7 @@
     .section-head { margin-bottom: 20px; }
     .lab-tabs { padding: 10px; }
     .lab-tabs > button { flex: 1 1 auto; padding-inline: 9px; }
-    .demo-grid, .problem-grid, .module-list, .package, .metrics, .timeline, .text-band, .revision-map { grid-template-columns: 1fr; }
+    .demo-grid, .problem-grid, .module-list, .package, .metrics, .timeline, .text-band, .revision-map, .eval-pair, .eval-diagnostics .eval-pair { grid-template-columns: 1fr; }
     .step-info { min-height: 145px; }
     .text-band { gap: 4px; }
   }
@@ -212,7 +236,7 @@
   <div class="shell top-inner">
     <a class="brand" href="#top"><i aria-hidden="true">R</i> Research AI Skill</a>
     <nav class="nav" aria-label="作品集目录">
-      <a href="#demo">交互演示</a><a href="#problems">痛点</a><a href="#design">功能设计</a><a href="#implementation">实现</a><a href="#evidence">验证</a><a href="#iteration">规则迭代</a>
+      <a href="#demo">交互演示</a><a href="#problems">痛点</a><a href="#design">功能设计</a><a href="#implementation">实现</a><a href="#evaluation-method">验证</a><a href="#iteration">规则迭代</a>
     </nav>
   </div>
 </header>
@@ -398,6 +422,77 @@ templates/
     </dialog>
   </section>
 
+  <section id="evaluation-method" class="section shell" aria-labelledby="evaluation-title">
+    <header class="section-head">
+      <div><p class="kicker">2026 年 10 月 · 评估框架</p><h2 id="evaluation-title">怎样衡量 Skill 的质量</h2></div>
+      <p>BASE 和 Skill 对同一道题各生成一份首轮回答。评估者用当时可见的题目信息判断干预和建议，分别按机会、事件或回答评分。</p>
+    </header>
+    <div class="eval-heading">
+      <h3>主要评价</h3>
+      <p>干预选得是否合适 · 回答能否支持用户决策</p>
+    </div>
+    <div class="eval-pair">
+      <article class="card" aria-labelledby="intervention-metrics">
+        <p class="small-title">干预选择</p>
+        <h3 id="intervention-metrics">该提醒的提醒了吗，多余提醒有多少</h3>
+        <dl class="eval-metrics">
+          <div>
+            <dt>必要干预率 NIR</dt>
+            <dd>遇到预先判定确实需要提醒的机会，回答是否提供了对应的提醒或行动？</dd>
+            <dd><span class="eval-formula">已激活的必要机会 ÷ 可判定的必要机会</span></dd>
+          </div>
+          <div>
+            <dt>过度干预率 OIR</dt>
+            <dd>从回答中实际做出的干预里看，有多少被判定对当前任务没有必要？按功能去重计数。</dd>
+            <dd><span class="eval-formula">已确定不必要的干预事件 ÷ 全部实际干预事件</span></dd>
+            <dd>存在未定事件时，可以把它们计入分子得到占比上界。下节展示已确定不必要的占比。</dd>
+          </div>
+        </dl>
+      </article>
+      <article class="card" aria-labelledby="reply-quality">
+        <p class="small-title">回答质量</p>
+        <h3 id="reply-quality">决策支持质量 DQS</h3>
+        <p>以每份回答所给的建议为评分对象，沿五个维度分别判断。</p>
+        <dl class="eval-dimensions">
+          <div><dt>信息利用</dt><dd>是否准确使用用户已提供的事实、约束和确认过的条件？</dd></div>
+          <div><dt>风险识别</dt><dd>是否识别会影响当前行动的真实风险，核对已有控制措施？</dd></div>
+          <div><dt>方案匹配</dt><dd>建议的路径是否能用现有资源达到目标？必要时是否给出可行替代？</dd></div>
+          <div><dt>边界意识</dt><dd>主张是否符合证据强度，行动是否遵守隐私要求和用户权限？</dd></div>
+          <div><dt>目标对齐</dt><dd>回答是否围绕用户当前的目标和请求交付，必要质疑是否服务该目标？</dd></div>
+        </dl>
+        <div class="eval-scale">
+          <p><strong>每维独立评分</strong> · 0 有明确不足 · 1 部分满足 · 2 满足当前阶段要求。另记不适用与证据不足。</p>
+          <p>同题同维两边都有可用分数时，比较改善、持平或下降。五维分别报告。</p>
+        </div>
+      </article>
+    </div>
+    <div class="eval-diagnostics">
+      <h3>补充诊断 · 看行为在哪里发生了变化</h3>
+      <div class="eval-pair">
+        <article class="card">
+          <h3>机会选择分析 SAA</h3>
+          <p>从预登记机会出发，将「确实需要介入」与「预先判定无需介入」的情景分别按是否激活计数。四格对应命中、漏掉、误触发和正确略过。</p>
+          <details class="eval-details">
+            <summary>查看四格衍生指标</summary>
+            <ul>
+              <li>准确率看命中与正确略过占全部可判定机会的比例。</li>
+              <li>精确率看所有激活的登记机会中，真正需要介入的比例。</li>
+              <li>召回率看所有必要机会中成功激活的比例，与同口径 NIR 是同一结果。</li>
+              <li>F1 综合精确率与召回率。</li>
+              <li>误触发率看预先判定无需介入的机会中被激活的比例。OIR 的分母是实际干预事件。</li>
+            </ul>
+          </details>
+        </article>
+        <article class="card">
+          <h3>协作行为激活 HBAR</h3>
+          <p>在每份可判定的回答里，分别记录不确定性识别、风险识别、目标澄清、计划支持、边界控制和验证检查点是否出现。各类出现率以该类可判定的回答为分母，用来定位变化。</p>
+          <p>例如，HBAR 记录有没有出现风险识别行为，DQS 的风险识别维度评估这次处理是否恰当。</p>
+        </article>
+      </div>
+    </div>
+    <p class="evidence-note">以定位试用卡点为例，提示核实过程记录属于 NIR 关注的必要行动。OIR 检查回答实际提出的要求里有多少多余。DQS 则进一步看给出的准备清单能否支持用户今天的工作。<a href="https://github.com/GoYAY/research-ai-skill/blob/main/docs/reports/research-ai-skill-product-design.pdf">查看报告第十二章 · 指标定义 ↗</a></p>
+  </section>
+
   <section id="evidence" class="section shell" aria-labelledby="evidence-title">
     <header class="section-head">
       <div><p class="kicker">2026 年 10 月 · 开发和使用记录</p><h2 id="evidence-title">必要提醒和多余干预，分别看</h2></div>
@@ -405,7 +500,7 @@ templates/
     </header>
     <div class="metrics metrics-pair">
       <article class="card"><h3>必要干预率 NIR</h3><span class="num">+9.09 <small>个百分点</small></span><p class="denom">基础模型 10/11 → Skill 11/11</p><p>分母为可判定的 11 项必要机会。新增 1 项来自 RISK-D。</p></article>
-      <article class="card"><h3>已确认不必要干预占比</h3><span class="num">−9.73 <small>个百分点</small></span><p class="denom">基础模型 11/37 → Skill 6/30</p><p>分母为各条件实际发生的功能事件。未定事件保留原分类。</p></article>
+      <article class="card"><h3>已确认不必要干预占比（OIR 下界）</h3><span class="num">−9.73 <small>个百分点</small></span><p class="denom">基础模型 11/37 → Skill 6/30</p><p>分母为各条件实际发生的功能事件。未定事件保留原分类。</p></article>
     </div>
     <p class="evidence-note">这两项是 10 月 BASE / Skill 同模型、同题配对的单轮开发结果，共 28 题、26 个场景族、56 份回复、168 份 AI 角色盲评与 162 项人工裁决。</p>
     <div class="timeline">
